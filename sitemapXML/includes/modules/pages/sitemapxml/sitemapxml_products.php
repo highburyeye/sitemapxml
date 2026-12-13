@@ -37,6 +37,13 @@ if ($sitemapXML->dbTableExist('TABLE_HIDE_CATEGORIES') === true) {
 }
 // EOF hideCategories
 
+// Exclude product info pages that the storefront marks as noindex.
+$robots_pages_to_skip = defined('ROBOTS_PAGES_TO_SKIP') ? explode(',', ROBOTS_PAGES_TO_SKIP) : [];
+$excluded_product_types = array_keys(array_intersect($products_handler_array, $robots_pages_to_skip));
+if ($excluded_product_types !== []) {
+    $where .= ' AND p.products_type NOT IN (' . implode(',', array_map('intval', $excluded_product_types)) . ')';
+}
+
 $catsArray = [];
 $last_date = $db->Execute(
     "SELECT MAX(GREATEST(p.products_date_added, IFNULL(p.products_last_modified, '0001-01-01 00:00:00'))) AS last_date
